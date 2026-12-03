@@ -72,6 +72,11 @@ def kappa_ci(a: Sequence[str], b: Sequence[str], n_boot: int = 2000, seed: int =
 
 
 def confusion(human: Sequence[str], judge: Sequence[str]) -> dict[str, dict[str, int]]:
+    if len(human) != len(judge):
+        raise ValueError("human and judge labels must have equal lengths")
+    invalid = [label for label in list(human) + list(judge) if label not in LABELS]
+    if invalid:
+        raise ValueError(f"labels must be one of {LABELS}")
     m = {h: {j: 0 for j in LABELS} for h in LABELS}
     for h, j in zip(human, judge):
         m[h][j] += 1
