@@ -33,6 +33,9 @@ def load_records(path: str | Path) -> list[dict]:
                 raise ValueError(f"record {i}: {key!r} must be one of {LABELS}, got {r.get(key)!r}")
         if "judge_swapped" in r and r["judge_swapped"] not in LABELS:
             raise ValueError(f"record {i}: bad judge_swapped {r['judge_swapped']!r}")
+        for key in ("len_a", "len_b"):
+            if key in r and (isinstance(r[key], bool) or not isinstance(r[key], (int, float)) or r[key] < 0):
+                raise ValueError(f"record {i}: {key!r} must be a non-negative number")
     return data
 
 
