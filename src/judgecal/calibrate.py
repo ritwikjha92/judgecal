@@ -26,11 +26,16 @@ def load_records(path: str | Path) -> list[dict]:
     if not isinstance(data, list):
         raise ValueError("expected a JSON list of records")
     for i, r in enumerate(data):
+        if not isinstance(r, dict):
+            raise ValueError(f"record {i}: each record must be a JSON object")
         for key in ("human", "judge"):
             if r.get(key) not in LABELS:
                 raise ValueError(f"record {i}: {key!r} must be one of {LABELS}, got {r.get(key)!r}")
         if "judge_swapped" in r and r["judge_swapped"] not in LABELS:
             raise ValueError(f"record {i}: bad judge_swapped {r['judge_swapped']!r}")
+        for key in ("len_a", "len_b"):
+            if key in r and (isinstance(r[key], bool) or not isinstance(r[key], (int, float)) or r[key] < 0):
+                raise ValueError(f"record {i}: {key!r} must be a non-negative number")
     return data
 
 
@@ -52,6 +57,10 @@ def cohen_kappa(a: Sequence[str], b: Sequence[str]) -> float:
 
 
 def kappa_ci(a: Sequence[str], b: Sequence[str], n_boot: int = 2000, seed: int = 0) -> tuple[float, float]:
+    if len(a) != len(b) or not a:
+        raise ValueError("need two equal-length, non-empty label lists")
+    if n_boot < 1:
+        raise ValueError("n_boot must be positive")
     rng = random.Random(seed)
     n = len(a)
     ks = []
@@ -63,6 +72,11 @@ def kappa_ci(a: Sequence[str], b: Sequence[str], n_boot: int = 2000, seed: int =
 
 
 def confusion(human: Sequence[str], judge: Sequence[str]) -> dict[str, dict[str, int]]:
+    if len(human) != len(judge):
+        raise ValueError("human and judge labels must have equal lengths")
+    invalid = [label for label in list(human) + list(judge) if label not in LABELS]
+    if invalid:
+        raise ValueError(f"labels must be one of {LABELS}")
     m = {h: {j: 0 for j in LABELS} for h in LABELS}
     for h, j in zip(human, judge):
         m[h][j] += 1
