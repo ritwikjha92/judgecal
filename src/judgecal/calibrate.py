@@ -57,6 +57,10 @@ def cohen_kappa(a: Sequence[str], b: Sequence[str]) -> float:
 
 
 def kappa_ci(a: Sequence[str], b: Sequence[str], n_boot: int = 2000, seed: int = 0) -> tuple[float, float]:
+    if len(a) != len(b) or not a:
+        raise ValueError("need two equal-length, non-empty label lists")
+    if n_boot < 1:
+        raise ValueError("n_boot must be positive")
     rng = random.Random(seed)
     n = len(a)
     ks = []
