@@ -77,3 +77,30 @@ def test_report_and_cli_on_synthetic_file(capsys):
     assert main([str(EX / "synthetic_judgments.json")]) == 0
     capsys.readouterr()
     assert main([str(EX / "synthetic_judgments.json"), "--min-kappa", "0.95"]) == 1
+
+
+
+def test_confusion_rejects_mismatched_lengths_and_unknown_labels():
+    with pytest.raises(ValueError, match="equal lengths"):
+        confusion(["A"], ["A", "B"])
+    with pytest.raises(ValueError, match="labels"):
+        confusion(["A"], ["unknown"])
+
+
+def test_kappa_ci_rejects_empty_mismatched_and_zero_bootstrap():
+    with pytest.raises(ValueError):
+        kappa_ci([], [])
+    with pytest.raises(ValueError):
+        kappa_ci(["A"], ["A", "B"])
+    with pytest.raises(ValueError):
+        kappa_ci(["A"], ["A"], n_boot=0)
+
+
+def test_load_records_rejects_non_object_rows_and_bad_lengths(tmp_path):
+    p = tmp_path / "records.json"
+    p.write_text(json.dumps([["A", "B"]]))
+    with pytest.raises(ValueError, match="record 0"):
+        load_records(p)
+    p.write_text(json.dumps([{"human": "A", "judge": "A", "len_a": -1}]))
+    with pytest.raises(ValueError, match="len_a"):
+        load_records(p)
