@@ -26,6 +26,8 @@ def load_records(path: str | Path) -> list[dict]:
     if not isinstance(data, list):
         raise ValueError("expected a JSON list of records")
     for i, r in enumerate(data):
+        if not isinstance(r, dict):
+            raise ValueError(f"record {i}: each record must be a JSON object")
         for key in ("human", "judge"):
             if r.get(key) not in LABELS:
                 raise ValueError(f"record {i}: {key!r} must be one of {LABELS}, got {r.get(key)!r}")
